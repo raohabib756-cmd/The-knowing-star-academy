@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Knowing Star — Guiding Minds Through Knowledge & Curiosity</title>
+    
+    <!-- Google Fonts: Cinzel for celestial headings & Inter for clean body text -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['Cinzel', 'serif'],
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        midnight: '#050814',
+                        deepIndigo: '#0b1126',
+                        starlight: '#f8fafc',
+                        goldGlow: '#f5c542',
+                        goldSoft: '#fde08d',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Custom Celestial Styles & Animations -->
+    <style>
+        body {
+            background-color: #050814;
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+
+        /* Starry Canvas Background */
+        #starfield {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+            background: radial-gradient(ellipse at bottom, #111936 0%, #050814 100%);
+        }
+
+        /* Gold Glow Effects */
+        .glow-text {
+            text-shadow: 0 0 20px rgba(245, 197, 66, 0.4), 0 0 40px rgba(245, 197, 66, 0.15);
+        }
+
+        .glow-btn {
+            box-shadow: 0 0 20px rgba(245, 197, 66, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .glow-btn:hover {
+            box-shadow: 0 0 35px rgba(245, 197, 66, 0.65);
+            transform: translateY(-2px);
+        }
+
+        /* Glassmorphism Cards */
+        .celestial-card {
+            background: rgba(11, 17, 38, 0.6);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(245, 197, 66, 0.15);
+            transition: all 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .celestial-card:hover {
+            border-color: rgba(245, 197, 66, 0.5);
+            box-shadow: 0 10px 30px -10px rgba(245, 197, 66, 0.2);
+            transform: translateY(-4px);
+        }
+
+        /* Subtle Floating Animation */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        .animate-float {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        /* Expandable Details Transition */
+        .details-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease-out, opacity 0.4s ease-out;
+            opacity: 0;
+        }
+        .details-content.open {
+            max-height: 300px;
+            opacity: 1;
+        }
+
+        /* Fade transition for Daily Star */
+        .fade-in-star {
+            animation: fadeInStar 0.6s ease forwards;
+        }
+        @keyframes fadeInStar {
+            0% { opacity: 0; transform: scale(0.96) translateY(8px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-goldGlow selection:text-midnight">
+
+    <!-- Animated Starfield Background Canvas -->
+    <canvas id="starfield"></canvas>
+
+    <!-- 1. Navigation Bar -->
+    <header id="navbar" class="fixed top-0 left-0 w-full z-50 transition-all duration-300 border-b border-transparent">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- Brand Logo -->
+                <a href="#home" class="flex items-center gap-3 group">
+                    <svg class="w-8 h-8 text-goldGlow transition-transform duration-500 group-hover:rotate-90" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 0L14.59 9.41L24 12L14.59 14.59L12 24L9.41 14.59L0 12L9.41 9.41L12 0Z"/>
+                    </svg>
+                    <span class="font-serif text-xl sm:text-2xl font-bold tracking-wider text-starlight">
+                        The Knowing <span class="text-goldGlow">Star</span>
+                    </span>
+                </a>
+
+                <!-- Desktop Navigation -->
+                <nav class="hidden md:flex items-center space-x-8">
+                    <a href="#home" class="text-sm font-medium text-slate-300 hover:text-goldGlow transition-colors">Home</a>
+                    <a href="#about" class="text-sm font-medium text-slate-300 hover:text-goldGlow transition-colors">About</a>
+                    <a href="#topics" class="text-sm font-medium text-slate-300 hover:text-goldGlow transition-colors">Wisdom & Articles</a>
+                    <a href="#daily-star" class="text-sm font-medium text-slate-300 hover:text-goldGlow transition-colors">Daily Star</a>
+                    <a href="#contact" class="px-5 py-2 rounded-full text-sm font-medium border border-goldGlow/40 text-goldGlow hover:bg-goldGlow hover:text-midnight transition-all">Contact</a>
+                </nav>
+
+                <!-- Mobile Menu Button -->
+                <button id="mobile-menu-btn" aria-label="Toggle Menu" class="md:hidden p-2 rounded-lg text-slate-300 hover:text-goldGlow focus:outline-none">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path id="menu-icon" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown Navigation -->
+        <div id="mobile-menu" class="hidden md:hidden bg-deepIndigo/95 backdrop-blur-xl border-b border-goldGlow/20 px-4 pt-2 pb-6 space-y-3">
+            <a href="#home" class="mobile-link block py-2 text-base font-medium text-slate-200 hover:text-goldGlow">Home</a>
+            <a href="#about" class="mobile-link block py-2 text-base font-medium text-slate-200 hover:text-goldGlow">About</a>
+            <a href="#topics" class="mobile-link block py-2 text-base font-medium text-slate-200 hover:text-goldGlow">Wisdom & Articles</a>
+            <a href="#daily-star" class="mobile-link block py-2 text-base font-medium text-slate-200 hover:text-goldGlow">Daily Star</a>
+            <a href="#contact" class="mobile-link block py-2 text-base font-medium text-goldGlow">Contact</a>
+        </div>
+    </header>
+
+    <main>
+        <!-- 2. Hero Section -->
+        <section id="home" class="relative min-h-screen flex items-center justify-center px-4 sm:px-6 lg:px-8 pt-20">
+            <div class="max-w-4xl mx-auto text-center z-10">
+                <!-- Decorative Celestial Emblem -->
+                <div class="inline-flex items-center justify-center p-3 mb-6 rounded-full bg-goldGlow/10 border border-goldGlow/30 animate-float">
+                    <svg class="w-6 h-6 text-goldGlow" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/>
+                    </svg>
+                </div>
+
+                <h1 class="font-serif text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight text-starlight leading-tight glow-text mb-6">
+                    The Knowing Star <br>
+                    <span class="text-goldGlow text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-normal block mt-3">
+                        Guiding Minds Through Knowledge & Curiosity
+                    </span>
+                </h1>
+
+                <p class="mt-6 max-w-2xl mx-auto text-base sm:text-lg md:text-xl text-slate-300 font-light leading-relaxed">
+                    A sanctuary beneath the digital cosmos for thinkers, dreamers, and lifelong learners. Discover wonders of science, timeless philosophy, and daily sparks of wisdom.
+                </p>
+
+                <div class="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
+                    <a href="#topics" class="glow-btn px-8 py-4 rounded-full bg-gradient-to-r from-goldGlow to-amber-500 text-midnight font-semibold text-base tracking-wide inline-flex items-center gap-2">
+                        Explore Knowledge
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                        </svg>
+                    </a>
+                    <a href="#daily-star" class="px-8 py-4 rounded-full border border-slate-600 hover:border-goldGlow/60 text-starlight font-medium text-base transition-colors">
+                        Reveal Daily Star
+                    </a>
+                </div>
+            </div>
+
+            <!-- Subtle Bottom Scroll Indicator -->
+            <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce opacity-60">
+                <a href="#daily-star" aria-label="Scroll down">
+                    <svg class="w-6 h-6 text-goldGlow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"/>
+                    </svg>
+                </a>
+            </div>
+        </section>
+
+        <!-- 3. Interactive "Daily Star Insight" Section -->
+        <section id="daily-star" class="py-24 px-4 sm:px-6 lg:px-8 relative">
+            <div class="max-w-4xl mx-auto">
+                <div class="text-center mb-12">
+                    <span class="text-goldGlow text-xs font-semibold uppercase tracking-[0.25em]">Cosmic Spark</span>
+                    <h2 class="font-serif text-3xl sm:text-4xl font-bold text-starlight mt-2">Daily Star Insight</h2>
+                    <p class="text-slate-400 mt-3 max-w-xl mx-auto">Tap the starlight button to uncover a new quote, mind-expanding science fact, or question for deep reflection.</p>
+                </div>
+
+                <div class="celestial-card rounded-3xl p-8 sm:p-12 text-center relative overflow-hidden">
+                    <!-- Decorative subtle corner glow -->
+                    <div class="absolute -top-24 -right-24 w-48 h-48 bg-goldGlow/10 rounded-full blur-3xl pointer-events-none"></div>
+                    <div class="absolute -bottom-24 -left-24 w-48 h-48 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+                    <div id="insight-container" class="min-h-[160px] flex flex-col items-center justify-center fade-in-star">
+                        <span id="insight-category" class="inline-block px-4 py-1 rounded-full text-xs font-semibold tracking-widest uppercase bg-goldGlow/15 text-goldGlow border border-goldGlow/30 mb-6">
+                            Quote
+                        </span>
+                        <blockquote id="insight-text" class="font-serif text-xl sm:text-2xl md:text-3xl text-starlight leading-relaxed italic">
+                            "Somewhere, something incredible is waiting to be known."
+                        </blockquote>
+                        <p id="insight-author" class="text-slate-400 mt-5 text-sm sm:text-base font-medium">
+                            — Carl Sagan
+                        </p>
+                    </div>
+
+                    <div class="mt-10">
+                        <button id="new-insight-btn" class="glow-btn px-7 py-3 rounded-full bg-deepIndigo border border-goldGlow/60 text-goldGlow hover:bg-goldGlow hover:text-midnight font-semibold text-sm sm:text-base inline-flex items-center gap-2 transition-all cursor-pointer">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
+                            </svg>
+                            Illuminate Another Insight
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. Featured Topics Grid (Wisdom & Articles) -->
+        <section id="topics" class="py-24 px-4 sm:px-6 lg:px-8 relative">
+            <div class="max-w-7xl mx-auto">
+                <div class="text-center mb-16">
+                    <span class="text-goldGlow text-xs font-semibold uppercase tracking-[0.25em]">Wisdom & Articles</span>
+                    <h2 class="font-serif text-3xl sm:text-4xl font-bold text-starlight mt-2">Featured Topics</h2>
+                    <p class="text-slate-400 mt-3 max-w-2xl mx-auto">Explore our curated pillars of knowledge. Select any card below to expand its core insights.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
+                    <!-- Topic 1: Astronomy & Space -->
+                    <article class="celestial-card rounded-2xl p-7 flex flex-col justify-between">
+                        <div>
+                            <div class="w-12 h-12 rounded-xl bg-goldGlow/10 border border-goldGlow/30 flex items-center justify-center text-goldGlow mb-5">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+                                </svg>
+                            </div>
+                            <h3 class="font-serif text-2xl font-semibold text-starlight mb-3">Astronomy & Space</h3>
+                            <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                                Journey beyond Earth's horizon to explore distant nebulae, the lifecycle of stars, and the mysteries of dark matter.
+                            </p>
+                        </div>
+                        <div class="details-content mt-4 pt-4 border-t border-slate-700/60 text-sm text-slate-300 space-y-2">
+                            <p><strong class="text-goldGlow">Key Concept:</strong> Light travel time means looking at the night sky is literally looking back into cosmic history.</p>
+                            <p><strong class="text-goldGlow">Starter Read:</strong> Understanding how gravitational lensing helps astronomers map invisible galaxies.</p>
+                        </div>
+                        <button class="expand-btn mt-6 inline-flex items-center gap-2 text-sm font-semibold text-goldGlow hover:text-goldSoft transition-colors w-fit">
+                            <span>Expand Details</span>
+                            <svg class="w-4 h-4 transform transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                            </svg>
+                        </button>
+                    </article>
+
+                    <!-- Topic 2: Science & Discovery -->
+                    <article class="celestial-card rounded-2xl p-7 flex flex-col justify-between">
+                        <div>
+                            <div class="w-12 h-12 rounded-xl bg-goldGlow/10 border border-goldGlow/30 flex items-center justify-center text-goldGlow mb-5">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/>
+                                </svg>
+                            </div>
+                            <h3 class="font-serif text-2xl font-semibold text-starlight mb-3">Science & Discovery</h3>
+                            <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                                Uncover the building blocks of reality—from quantum mechanics and biology to the breakthroughs shaping our future.
+                            </p>
+                        </div>
+                        <div class="details-content mt-4 pt-4 border-t border-slate-700/60 text-sm text-slate-300 space-y-2">
+                            <p><strong class="text-goldGlow">Key Concept:</strong> The scientific method turns curiosity into reliable knowledge through observation and experimentation.</p>
+                            <p><strong class="text-goldGlow">Starter Read:</strong> How biomimicry inspires engineers to design smarter technology from nature.</p>
+                        </div>
+                        <button class="expand-btn mt-6 inline-flex items-center gap-2 text-sm font-semibold text-goldGlow hover:text-goldSoft transition-colors w-fit">
+                            <span>Expand Details</span>
+                            <svg class="w-4 h-4 transform transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                            </svg>
+                        </button>
+                    </article>
+
+                    <!-- Topic 3: Philosophy & Reflection -->
+                    <article class="celestial-card rounded-2xl p-7 flex flex-col justify-between">
+                        <div>
+                            <div class="w-12 h-12 rounded-xl bg-goldGlow/10 border border-goldGlow/30 flex items-center justify-center text-goldGlow mb-5">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+                                </svg>
+                            </div>
+                            <h3 class="font-serif text-2xl font-semibold text-starlight mb-3">Philosophy & Reflection</h3>
+                            <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                                Contemplate the timeless questions of purpose, ethics, consciousness, and the art of living a thoughtful life.
+                            </p>
+                        </div>
+                        <div class="details-content mt-4 pt-4 border-t border-slate-700/60 text-sm text-slate-300 space-y-2">
+                            <p><strong class="text-goldGlow">Key Concept:</strong> Asking better questions often leads to deeper wisdom than rushing for quick answers.</p>
+                            <p><strong class="text-goldGlow">Starter Read:</strong> Stoic practices for staying calm and focused in an increasingly noisy world.</p>
+                        </div>
+                        <button class="expand-btn mt-6 inline-flex items-center gap-2 text-sm font-semibold text-goldGlow hover:text-goldSoft transition-colors w-fit">
+                            <span>Expand Details</span>
+                            <svg class="w-4 h-4 transform transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                            </svg>
+                        </button>
+                    </article>
+
+                    <!-- Topic 4: Learning Tips -->
+                    <article class="celestial-card rounded-2xl p-7 flex flex-col justify-between">
+                        <div>
+                            <div class="w-12 h-12 rounded-xl bg-goldGlow/10 border border-goldGlow/30 flex items-center justify-center text-goldGlow mb-5">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                                </svg>
+                            </div>
+                            <h3 class="font-serif text-2xl font-semibold text-starlight mb-3">Learning Tips</h3>
+                            <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                                Master science-backed study habits, memory frameworks, and mental models to learn faster and retain ideas longer.
+                            </p>
+                        </div>
+                        <div class="details-content mt-4 pt-4 border-t border-slate-700/60 text-sm text-slate-300 space-y-2">
+                            <p><strong class="text-goldGlow">Key Concept:</strong> Active recall and spaced repetition outperform passive rereading every time.</p>
+                            <p><strong class="text-goldGlow">Starter Read:</strong> The Feynman Technique—how teaching a concept simply exposes gaps in your understanding.</p>
+                        </div>
+                        <button class="expand-btn mt-6 inline-flex items-center gap-2 text-sm font-semibold text-goldGlow hover:text-goldSoft transition-colors w-fit">
+                            <span>Expand Details</span>
+                            <svg class="w-4 h-4 transform transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                            </svg>
+                        </button>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. About Section -->
+        <section id="about" class="py-24 px-4 sm:px-6 lg:px-8 relative">
+            <div class="max-w-5xl mx-auto">
+                <div class="celestial-card rounded-3xl p-8 sm:p-12 md:p-16 grid grid-cols-1 md:grid-cols-12 gap-10 items-center">
+                    <div class="md:col-span-5 flex justify-center">
+                        <!-- Custom Inline Celestial SVG Emblem -->
+                        <div class="relative w-48 h-48 sm:w-56 sm:h-56 flex items-center justify-center">
+                            <div class="absolute inset-0 rounded-full border border-goldGlow/20 animate-spin" style="animation-duration: 30s;"></div>
+                            <div class="absolute inset-4 rounded-full border border-dashed border-goldGlow/40 animate-spin" style="animation-duration: 20s; animation-direction: reverse;"></div>
+                            <svg class="w-24 h-24 text-goldGlow drop-shadow-[0_0_25px_rgba(245,197,66,0.5)] animate-float" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 0L14.59 9.41L24 12L14.59 14.59L12 24L9.41 14.59L0 12L9.41 9.41L12 0Z"/>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <div class="md:col-span-7 text-center md:text-left">
+                        <span class="text-goldGlow text-xs font-semibold uppercase tracking-[0.25em]">Our Vision</span>
+                        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-starlight mt-2 mb-6">About The Knowing Star</h2>
+                        <p class="text-slate-300 leading-relaxed mb-4">
+                            For centuries, travelers looked up at the night sky to find their direction. Today, in an ocean of endless information, <strong class="text-starlight">The Knowing Star</strong> serves as a calm, guiding beacon for curious minds.
+                        </p>
+                        <p class="text-slate-400 leading-relaxed mb-6">
+                            We believe that learning shouldn't feel rushed or overwhelming. By blending the wonder of astronomy, the rigor of science, the depth of philosophy, and practical learning strategies, we create a space where curiosity can truly shine.
+                        </p>
+                        <div class="flex flex-wrap justify-center md:justify-start gap-6 pt-2">
+                            <div>
+                                <div class="font-serif text-2xl font-bold text-goldGlow">4</div>
+                                <div class="text-xs uppercase tracking-wider text-slate-400">Pillars of Wisdom</div>
+                            </div>
+                            <div class="border-l border-slate-700 pl-6">
+                                <div class="font-serif text-2xl font-bold text-goldGlow">365</div>
+                                <div class="text-xs uppercase tracking-wider text-slate-400">Daily Sparks</div>
+                            </div>
+                            <div class="border-l border-slate-700 pl-6">
+                                <div class="font-serif text-2xl font-bold text-goldGlow">&infin;</div>
+                                <div class="text-xs uppercase tracking-wider text-slate-400">Curiosity</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. Contact / Feedback Section -->
+        <section id="contact" class="py-24 px-4 sm:px-6 lg:px-8 relative">
+            <div class="max-w-2xl mx-auto">
+                <div class="text-center mb-12">
+                    <span class="text-goldGlow text-xs font-semibold uppercase tracking-[0.25em]">Send a Signal</span>
+                    <h2 class="font-serif text-3xl sm:text-4xl font-bold text-starlight mt-2">Contact & Feedback</h2>
+                    <p class="text-slate-400 mt-3">Have a fascinating topic to suggest, a question to ask, or feedback to share? Drop us a note below.</p>
+                </div>
+
+                <div class="celestial-card rounded-3xl p-8 sm:p-10">
+                    <form id="contact-form" class="space-y-6">
+                        <div>
+                            <label for="name" class="block text-sm font-medium text-slate-300 mb-2">Your Name</label>
+                            <input type="text" id="name" required placeholder="e.g., Amina Tariq"
+                                class="w-full px-4 py-3 rounded-xl bg-midnight/70 border border-slate-700 text-starlight placeholder-slate-500 focus:outline-none focus:border-goldGlow focus:ring-1 focus:ring-goldGlow transition-colors">
+                        </div>
+
+                        <div>
+                            <label for="email" class="block text-sm font-medium text-slate-300 mb-2">Email Address</label>
+                            <input type="email" id="email" required placeholder="you@example.com"
+                                class="w-full px-4 py-3 rounded-xl bg-midnight/70 border border-slate-700 text-starlight placeholder-slate-500 focus:outline-none focus:border-goldGlow focus:ring-1 focus:ring-goldGlow transition-colors">
+                        </div>
+
+                        <div>
+                            <label for="message" class="block text-sm font-medium text-slate-300 mb-2">Message or Topic Idea</label>
+                            <textarea id="message" rows="4" required placeholder="Share your thoughts under the stars..."
+                                class="w-full px-4 py-3 rounded-xl bg-midnight/70 border border-slate-700 text-starlight placeholder-slate-500 focus:outline-none focus:border-goldGlow focus:ring-1 focus:ring-goldGlow transition-colors resize-none"></textarea>
+                        </div>
+
+                        <button type="submit" class="glow-btn w-full py-3.5 rounded-xl bg-gradient-to-r from-goldGlow to-amber-500 text-midnight font-semibold text-base tracking-wide cursor-pointer">
+                            Send Message
+                        </button>
+                    </form>
+
+                    <!-- Interactive Confirmation Message Box (replaces alert) -->
+                    <div id="form-feedback" class="hidden mt-6 p-4 rounded-xl bg-goldGlow/10 border border-goldGlow/40 text-center fade-in-star">
+                        <p class="font-serif text-lg text-goldGlow font-semibold">Message Received!</p>
+                        <p class="text-sm text-slate-300 mt-1">Thank you for reaching out to The Knowing Star. Your signal has safely arrived.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 7. Footer -->
+    <footer class="border-t border-slate-800/80 bg-midnight/80 backdrop-blur-md py-10 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+            <div class="flex items-center gap-2">
+                <svg class="w-5 h-5 text-goldGlow" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 0L14.59 9.41L24 12L14.59 14.59L12 24L9.41 14.59L0 12L9.41 9.41L12 0Z"/>
+                </svg>
+                <span class="font-serif text-lg font-bold tracking-wider text-starlight">
+                    The Knowing <span class="text-goldGlow">Star</span>
+                </span>
+            </div>
+            <p class="text-sm text-slate-400">
+                &copy; <span id="year"></span> The Knowing Star. Guiding minds with curiosity.
+            </p>
+        </div>
+    </footer>
+
+    <!-- Interactive JavaScript -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Set dynamic year in footer
+            document.getElementById('year').textContent = new Date().getFullYear();
+
+            // --- 1. Animated Twinkling Starfield with Subtle Parallax ---
+            const canvas = document.getElementById('starfield');
+            const ctx = canvas.getContext('2d');
+            let stars = [];
+            let mouseX = 0;
+            let mouseY = 0;
+
+            function resizeCanvas() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+                initStars();
+            }
+
+            function initStars() {
+                stars = [];
+                const starCount = Math.min(Math.floor((canvas.width * canvas.height) / 4500), 260);
+                for (let i = 0; i < starCount; i++) {
+                    stars.push({
+                        x: Math.random() * canvas.width,
+                        y: Math.random() * canvas.height,
+                        radius: Math.random() * 1.5 + 0.3,
+                        alpha: Math.random(),
+                        speed: Math.random() * 0.015 + 0.004,
+                        depth: Math.random() * 0.6 + 0.1,
+                        isGold: Math.random() > 0.85
+                    });
+                }
+            }
+
+            function drawStars() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                stars.forEach(star => {
+                    star.alpha += star.speed;
+                    const opacity = Math.abs(Math.sin(star.alpha)) * 0.85 + 0.15;
+
+                    // Subtle parallax offset based on mouse movement
+                    const offsetX = (mouseX - canvas.width / 2) * 0.02 * star.depth;
+                    const offsetY = (mouseY - canvas.height / 2) * 0.02 * star.depth;
+
+                    let drawX = (star.x + offsetX + canvas.width) % canvas.width;
+                    let drawY = (star.y + offsetY + canvas.height) % canvas.height;
+
+                    ctx.beginPath();
+                    ctx.arc(drawX, drawY, star.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = star.isGold
+                        ? `rgba(245, 197, 66, ${opacity})`
+                        : `rgba(248, 250, 252, ${opacity})`;
+                    ctx.fill();
+                });
+
+                requestAnimationFrame(drawStars);
+            }
+
+            window.addEventListener('resize', resizeCanvas);
+            window.addEventListener('mousemove', (e) => {
+                mouseX = e.clientX;
+                mouseY = e.clientY;
+            });
+
+            resizeCanvas();
+            drawStars();
+
+            // --- 2. Navbar Scroll Effect & Mobile Menu ---
+            const navbar = document.getElementById('navbar');
+            const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            const mobileLinks = document.querySelectorAll('.mobile-link');
+
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 40) {
+                    navbar.classList.add('bg-midnight/85', 'backdrop-blur-md', 'border-goldGlow/20', 'shadow-lg');
+                } else {
+                    navbar.classList.remove('bg-midnight/85', 'backdrop-blur-md', 'border-goldGlow/20', 'shadow-lg');
+                }
+            });
+
+            mobileMenuBtn.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+
+            mobileLinks.forEach(link => {
+                link.addEventListener('click', () => {
+                    mobileMenu.classList.add('hidden');
+                });
+            });
+
+            // --- 3. Daily Star Insight Generator ---
+            const insights = [
+                {
+                    category: "Quote",
+                    text: "\"Somewhere, something incredible is waiting to be known.\"",
+                    author: "— Carl Sagan"
+                },
+                {
+                    category: "Science Fact",
+                    text: "A single teaspoon of material from a neutron star would weigh roughly six billion tons on Earth.",
+                    author: "— Astrophysics"
+                },
+                {
+                    category: "Reflection Question",
+                    text: "If you could spend one hour learning from any thinker in human history, who would you choose and what first question would you ask?",
+                    author: "— Daily Contemplation"
+                },
+                {
+                    category: "Quote",
+                    text: "\"The important thing is not to stop questioning. Curiosity has its own reason for existing.\"",
+                    author: "— Albert Einstein"
+                },
+                {
+                    category: "Science Fact",
+                    text: "Most of the atoms in your body—including the iron in your blood and calcium in your bones—were forged inside ancient exploding stars.",
+                    author: "— Stellar Nucleosynthesis"
+                },
+                {
+                    category: "Learning Wisdom",
+                    text: "Teaching a complex idea in simple language is one of the fastest ways to discover what you truly understand.",
+                    author: "— The Feynman Technique"
+                },
+                {
+                    category: "Reflection Question",
+                    text: "Which belief or assumption about the world have you changed your mind about over the past year?",
+                    author: "— Daily Contemplation"
+                }
+            ];
+
+            let currentInsightIndex = 0;
+            const newInsightBtn = document.getElementById('new-insight-btn');
+            const insightContainer = document.getElementById('insight-container');
+            const insightCategory = document.getElementById('insight-category');
+            const insightText = document.getElementById('insight-text');
+            const insightAuthor = document.getElementById('insight-author');
+
+            newInsightBtn.addEventListener('click', () => {
+                // Pick a different random insight
+                let nextIndex;
+                do {
+                    nextIndex = Math.floor(Math.random() * insights.length);
+                } while (nextIndex === currentInsightIndex && insights.length > 1);
+                currentInsightIndex = nextIndex;
+
+                const next = insights[currentInsightIndex];
+
+                // Restart fade animation
+                insightContainer.classList.remove('fade-in-star');
+                void insightContainer.offsetWidth; // trigger reflow
+                insightCategory.textContent = next.category;
+                insightText.textContent = next.text;
+                insightAuthor.textContent = next.author;
+                insightContainer.classList.add('fade-in-star');
+            });
+
+            // --- 4. Expandable Topic Cards ---
+            const expandButtons = document.querySelectorAll('.expand-btn');
+            expandButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const card = btn.closest('article');
+                    const details = card.querySelector('.details-content');
+                    const label = btn.querySelector('span');
+                    const icon = btn.querySelector('svg');
+
+                    const isOpen = details.classList.toggle('open');
+                    label.textContent = isOpen ? 'Hide Details' : 'Expand Details';
+                    icon.style.transform = isOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+                });
+            });
+
+            // --- 5. Contact Form Interactive Feedback ---
+            const contactForm = document.getElementById('contact-form');
+            const formFeedback = document.getElementById('form-feedback');
+
+            contactForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                formFeedback.classList.remove('hidden');
+                contactForm.reset();
+
+                // Hide confirmation after 6 seconds
+                setTimeout(() => {
+                    formFeedback.classList.add('hidden');
+                }, 6000);
+            });
+        });
+    </script>
+</body>
+</html>
